@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import korokLogo from './assets/korok-logo.png'
+import { TopworksPanel } from './components/TopworksPanel'
 import {
   DOCUMENT_SF,
   PRESSURE_CLASSES,
@@ -362,6 +363,8 @@ export default function App() {
           </li>
         </ul>
       </footer>
+
+      <TopworksPanel nps={nps} pressureClass={pressureClass} />
     </div>
   )
 }
