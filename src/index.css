@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+
+:root {
+  --ink: #102033;
+  --muted: #5b6b7c;
+  --panel: #f4f7fa;
+  --line: #d5dee8;
+  --steel: #1f4e79;
+  --steel-deep: #163a5a;
+  --accent: #c45c26;
+  --ok: #1f7a4d;
+  --warn: #9a5b00;
+  --fail: #a11d2d;
+  --input: #fff8e8;
+  --gold: #d4af37;
+  --gold-bright: #f0d78c;
+  --gold-deep: #8a6d1a;
+  --page-muted: #9aa3ad;
+  --page-ink: #f3f5f7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family:
+    'Avenir Next',
+    'Segoe UI',
+    'Helvetica Neue',
+    Helvetica,
+    Arial,
+    sans-serif;
+  background: #000;
+}
+
+.mono {
+  font-family: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Menlo, monospace;
+}
+
+.brand-wordmark {
+  font-family:
+    'Arial Black',
+    'Helvetica Neue',
+    Helvetica,
+    Arial,
+    sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  line-height: 1;
+  background: linear-gradient(
+    180deg,
+    var(--gold-bright) 0%,
+    var(--gold) 42%,
+    var(--gold-deep) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
