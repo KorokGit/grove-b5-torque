@@ -2,17 +2,43 @@ import topworks from '../data/topworks.json'
 
 type GroveRow = {
   A: number
-  K: number
+  B: number
+  C: number
+  D: number
+  E: number
+  F: number
+  G: number
+  H: number | null
+  I: number | null
+  L: number | null
   M: number
-  H: number
-  flangeOd?: number
+  O: number | null
+  holes: number
+  R: number | null
+  S: number | null
+  keyCount?: number
+  flangeOd?: number | null
+  bcd?: number | null
+  boltHoleOd?: number
   flangeThk?: number
+  stemOd?: number
+  keyWidth?: number
+  stemPlusKey?: number
+  stemHeight?: number
+  neckOd?: number
+  pinOd?: number | null
 }
 
-function fmtIn(n: number | null | undefined): string {
+function mmToIn(n: number | null | undefined): number | null {
+  if (n == null || Number.isNaN(n)) return null
+  return Math.round((n / 25.4) * 1000) / 1000
+}
+
+function fmtBoth(n: number | null | undefined): string {
   if (n == null || Number.isNaN(n)) return '—'
-  const rounded = Math.round(n * 1000) / 1000
-  return `${rounded} in`
+  const inches = mmToIn(n)
+  const mm = Math.round(n * 10) / 10
+  return `${inches} in · ${mm} mm`
 }
 
 function DimRow({ label, value }: { label: string; value: string }) {
@@ -26,31 +52,67 @@ function DimRow({ label, value }: { label: string; value: string }) {
   )
 }
 
-function CircularFlangeDrawing() {
+function MountingDrawing({ holes }: { holes: number }) {
   const cx = 160
   const cy = 145
   const odR = 112
-  const bossR = 48
+  const bcdR = 88
+  const stemR = 28
+  const holeR = 7
+  const n = holes >= 8 ? 8 : 4
+  // WM-11: 4-hole at 45° from vertical; 8-hole denser. Pins at 12/6.
+  const start = n === 4 ? Math.PI / 4 : Math.PI / 8
+  const angles = Array.from({ length: n }, (_, i) => start + (i * 2 * Math.PI) / n)
 
   return (
     <svg viewBox="0 0 320 300" className="h-auto w-full max-w-md" aria-hidden>
       <rect width="320" height="300" fill="#fafbfc" rx="8" />
       <text x="16" y="22" fontSize="11" fill="#5a6a7a" fontFamily="system-ui, sans-serif">
-        Plan · adapter / mounting flange
+        Plan · WM-11 top mounting
       </text>
       <circle cx={cx} cy={cy} r={odR} fill="#fff" stroke="#1a2a3a" strokeWidth="2" />
       <circle
         cx={cx}
         cy={cy}
-        r={bossR}
-        fill="#f3f1ea"
-        stroke="#1a2a3a"
-        strokeWidth="1.5"
+        r={bcdR}
+        fill="none"
+        stroke="#c4a35a"
+        strokeWidth="1.25"
+        strokeDasharray="4 3"
       />
-      <circle cx={cx} cy={cy} r={26} fill="#1a2a3a" />
-      <rect x={cx - 5} y={cy - 32} width={10} height={64} fill="#c4a35a" />
-      {/* OD */}
-      <line x1={cx - odR} y1={272} x2={cx + odR} y2={272} stroke="#1a2a3a" strokeWidth="1" />
+      {angles.map((a, i) => (
+        <circle
+          key={i}
+          cx={cx + bcdR * Math.cos(a)}
+          cy={cy + bcdR * Math.sin(a)}
+          r={holeR}
+          fill="#fff"
+          stroke="#1a2a3a"
+          strokeWidth="1.25"
+        />
+      ))}
+      {/* Alignment pins at 12 / 6 */}
+      <circle cx={cx} cy={cy - bcdR} r={5} fill="#c4a35a" stroke="#1a2a3a" strokeWidth="1" />
+      <circle cx={cx} cy={cy + bcdR} r={5} fill="#c4a35a" stroke="#1a2a3a" strokeWidth="1" />
+      {/* Stem + single key */}
+      <circle cx={cx} cy={cy} r={stemR} fill="#1a2a3a" />
+      <rect
+        x={cx + stemR - 2}
+        y={cy - 7}
+        width={18}
+        height={14}
+        fill="#c4a35a"
+        stroke="#1a2a3a"
+        strokeWidth="1"
+      />
+      <line
+        x1={cx - odR}
+        y1={272}
+        x2={cx + odR}
+        y2={272}
+        stroke="#1a2a3a"
+        strokeWidth="1"
+      />
       <line x1={cx - odR} y1={264} x2={cx - odR} y2={280} stroke="#1a2a3a" strokeWidth="1" />
       <line x1={cx + odR} y1={264} x2={cx + odR} y2={280} stroke="#1a2a3a" strokeWidth="1" />
       <text
@@ -61,16 +123,25 @@ function CircularFlangeDrawing() {
         fill="#1a2a3a"
         fontFamily="ui-monospace, monospace"
       >
-        Flange OD (A)
+        Flange OD (ØL)
       </text>
       <text
-        x={16}
-        y={cy}
+        x={cx + bcdR + 6}
+        y={cy - 36}
         fontSize="10"
         fill="#8a7340"
         fontFamily="ui-monospace, monospace"
       >
-        K
+        BCD ØR
+      </text>
+      <text
+        x={cx + stemR + 22}
+        y={cy + 4}
+        fontSize="10"
+        fill="#8a7340"
+        fontFamily="ui-monospace, monospace"
+      >
+        1 key
       </text>
     </svg>
   )
@@ -89,22 +160,44 @@ export function TopworksPanel({
   const items: { label: string; value: string }[] = []
   if (row) {
     items.push(
-      { label: 'Drive', value: 'Keyed stem (stem key)' },
+      { label: 'Drive', value: 'Keyed stem (1 parallel key)' },
       {
-        label: 'Mounting flange OD (A)',
-        value: fmtIn(row.flangeOd ?? row.A),
+        label: 'Number of keys',
+        value: String(row.keyCount ?? topworks.keyCount ?? 1),
       },
-      { label: 'Adapter envelope (K)', value: fmtIn(row.K) },
+      { label: 'Stem Ø (A)', value: fmtBoth(row.stemOd ?? row.A) },
+      { label: 'Key width (B)', value: fmtBoth(row.keyWidth ?? row.B) },
       {
-        label: 'Flange thickness (M)',
-        value: fmtIn(row.flangeThk ?? row.M),
+        label: 'Stem + key (C)',
+        value: fmtBoth(row.stemPlusKey ?? row.C),
       },
-      { label: 'Stem / adapter height (H)', value: fmtIn(row.H) },
-      { label: 'Bolt circle (BCD)', value: '— (not in brochure)' },
-      { label: 'Bolt hole Ø', value: '— (not in brochure)' },
-      { label: 'Stem Ø / key width', value: '— (not in brochure)' },
-      { label: 'Alignment boss Ø / depth', value: '— (not in brochure)' },
+      {
+        label: 'Stem height above flange (D)',
+        value: fmtBoth(row.stemHeight ?? row.D),
+      },
+      {
+        label: 'Mounting flange OD (L)',
+        value: fmtBoth(row.flangeOd ?? row.L),
+      },
+      {
+        label: 'Flange thickness (G)',
+        value: fmtBoth(row.flangeThk ?? row.G),
+      },
+      { label: 'Bolt circle BCD (R)', value: fmtBoth(row.bcd ?? row.R) },
+      {
+        label: 'Bolt holes',
+        value: `${row.holes} × Ø ${fmtBoth(row.boltHoleOd ?? row.M)}`,
+      },
+      {
+        label: 'Alignment pins (2× ØS)',
+        value: fmtBoth(row.pinOd ?? row.S),
+      },
+      { label: 'Neck OD (E)', value: fmtBoth(row.neckOd ?? row.E) },
+      { label: 'Adapter height (F)', value: fmtBoth(row.F) },
+      { label: 'Overall height (O)', value: fmtBoth(row.O) },
     )
+    if (row.H != null) items.push({ label: 'Pattern offset (H)', value: fmtBoth(row.H) })
+    if (row.I != null) items.push({ label: 'Feature ØI', value: fmtBoth(row.I) })
   }
 
   return (
@@ -113,21 +206,21 @@ export function TopworksPanel({
         <h2 className="text-lg font-semibold text-[var(--steel-deep)]">
           Topworks / mounting dimensions
         </h2>
-        <p className="text-xs text-[var(--muted)]">Grove B5 brochure · inches</p>
+        <p className="text-xs text-[var(--muted)]">WM-11 Rev 20 · mm / in</p>
       </div>
       <p className="mb-5 max-w-3xl text-sm leading-relaxed text-[var(--muted)]">
-        Adapter-plate dimensions A / K / M and stem height H for the selected
-        NPS and ASME class. Full bolt pattern is not published in the brochure.
+        Grove B4B / B5 top mounting for the selected NPS and ASME class —
+        stem, single key, flange OD, BCD, and bolt pattern from WM-11.
       </p>
 
       {row == null ? (
         <p className="rounded-lg border border-dashed border-[var(--line)] bg-[var(--panel)] px-4 py-6 text-sm text-[var(--muted)]">
-          No adapter-plate row for this size / class (A / K / M not listed, or
-          size upon request). Confirm with Cameron/SLB drawings.
+          No WM-11 top-mounting row for this size / class. Confirm with
+          Cameron/SLB drawings.
         </p>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-          <CircularFlangeDrawing />
+          <MountingDrawing holes={row.holes} />
           <dl>
             {items.map((it) => (
               <DimRow key={it.label} label={it.label} value={it.value} />
